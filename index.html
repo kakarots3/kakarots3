@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Life Simulator - Learning to Code</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <!-- Stats Bar at the top -->
+        <div class="stats-panel">
+            <div class="stat">
+                <label>ENERGY</label>
+                <div class="stat-bar">
+                    <div class="stat-fill energy-fill" id="energyBar"></div>
+                </div>
+                <span id="energyText">100/100</span>
+            </div>
+            <div class="stat">
+                <label>CREDIT</label>
+                <div class="stat-bar">
+                    <div class="stat-fill credit-fill" id="creditBar"></div>
+                </div>
+                <span id="creditText">50/100</span>
+            </div>
+            <div class="stat">
+                <label>ETHICS</label>
+                <div class="stat-bar">
+                    <div class="stat-fill ethics-fill" id="ethicsBar"></div>
+                </div>
+                <span id="ethicsText">50/100</span>
+            </div>
+        </div>
+
+        <!-- Month Display -->
+        <div class="month-display">
+            <span class="month-label">MONTH</span>
+            <span id="monthNumber">1</span>
+        </div>
+
+        <!-- Character Display Area -->
+        <div class="character-area">
+            <div class="character" id="character">
+                <div class="character-sprite">👨‍💼</div>
+                <div class="character-name">TOM - CEO</div>
+            </div>
+        </div>
+
+        <!-- Story/Event Display -->
+        <div class="story-box">
+            <p id="storyText">Welcome to your new life as a developer! You're starting your career at a tech startup. Make wise choices to balance work, ethics, and your personal life.</p>
+        </div>
+
+        <!-- Choice Buttons -->
+        <div class="choices-container" id="choicesContainer">
+            <button class="choice-btn quality-choice" onclick="makeChoice('start')">
+                START YOUR JOURNEY
+            </button>
+        </div>
+
+        <!-- Debug Info (for learning) -->
+        <div class="debug-info">
+            <p>Game State: <span id="debugState">intro</span></p>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>

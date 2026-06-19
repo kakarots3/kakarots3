@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chấm điểm thuyết trình</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      color: #1a202c;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1a365d 0%, #2b6cb0 100%);
+      color: white;
+      padding: 20px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,.25);
+    }
+
+    header h1 { font-size: 1.4rem; font-weight: 700; letter-spacing: .3px; }
+    header small { opacity: .75; font-size: .8rem; }
+
+    .toolbar {
+      background: white;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 12px 32px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .toolbar input[type=text] {
+      border: 1px solid #cbd5e0;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: .9rem;
+      width: 220px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 16px;
+      font-size: .85rem;
+      font-weight: 600;
+      transition: filter .15s;
+    }
+    button:hover { filter: brightness(1.08); }
+    button:active { filter: brightness(.95); }
+
+    .btn-primary   { background: #2b6cb0; color: white; }
+    .btn-success   { background: #276749; color: white; }
+    .btn-warning   { background: #c05621; color: white; }
+    .btn-danger    { background: #9b2c2c; color: white; }
+    .btn-secondary { background: #718096; color: white; }
+
+    main { padding: 24px 32px; }
+
+    .sessions-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .session-tab {
+      padding: 7px 18px;
+      border-radius: 20px;
+      border: 2px solid #bee3f8;
+      background: white;
+      font-size: .85rem;
+      cursor: pointer;
+      font-weight: 600;
+      color: #2b6cb0;
+      transition: all .15s;
+    }
+    .session-tab.active {
+      background: #2b6cb0;
+      color: white;
+      border-color: #2b6cb0;
+    }
+    .session-tab:hover:not(.active) { background: #ebf8ff; }
+
+    .card {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.1);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f7fafc;
+    }
+
+    .card-header h2 { font-size: 1rem; font-weight: 700; color: #2d3748; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .88rem;
+    }
+
+    thead th {
+      background: #ebf8ff;
+      padding: 11px 14px;
+      text-align: center;
+      font-weight: 700;
+      color: #2c5282;
+      border-bottom: 2px solid #bee3f8;
+      white-space: nowrap;
+    }
+
+    thead th:first-child { text-align: left; }
+
+    tbody tr:nth-child(even) { background: #f7fafc; }
+    tbody tr:hover { background: #ebf8ff; }
+
+    tbody td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: center;
+      vertical-align: middle;
+    }
+    tbody td:first-child { text-align: left; font-weight: 600; }
+
+    tbody td input[type=number] {
+      width: 72px;
+      border: 1px solid #cbd5e0;
+      border-radius: 5px;
+      padding: 5px 8px;
+      text-align: center;
+      font-size: .88rem;
+    }
+    tbody td input[type=number]:focus {
+      outline: none;
+      border-color: #2b6cb0;
+      box-shadow: 0 0 0 2px #bee3f8;
+    }
+
+    .rank-badge {
+      display: inline-block;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      line-height: 32px;
+      font-weight: 700;
+      font-size: .85rem;
+      text-align: center;
+    }
+    .rank-1 { background: #f6e05e; color: #744210; }
+    .rank-2 { background: #cbd5e0; color: #2d3748; }
+    .rank-3 { background: #ed8936; color: white; }
+    .rank-4 { background: #9ae6b4; color: #276749; }
+    .rank-5 { background: #feb2b2; color: #9b2c2c; }
+
+    .total-score { font-weight: 700; color: #2b6cb0; font-size: 1rem; }
+
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.5);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: white;
+      border-radius: 12px;
+      padding: 28px 32px;
+      width: 380px;
+      box-shadow: 0 8px 32px rgba(0,0,0,.2);
+    }
+    .modal h3 { margin-bottom: 16px; font-size: 1.1rem; }
+    .modal label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: 4px; color: #4a5568; }
+    .modal input {
+      width: 100%;
+      border: 1px solid #cbd5e0;
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-size: .9rem;
+      margin-bottom: 14px;
+    }
+    .modal input:focus { outline: none; border-color: #2b6cb0; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px; }
+
+    .status-bar {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: #276749;
+      color: white;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: .85rem;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0,0,0,.2);
+      opacity: 0;
+      transition: opacity .3s;
+      pointer-events: none;
+      z-index: 200;
+    }
+    .status-bar.show { opacity: 1; }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #a0aec0;
+    }
+    .empty-state svg { width: 64px; height: 64px; margin-bottom: 12px; }
+    .empty-state p { font-size: 1rem; }
+
+    @media (max-width: 700px) {
+      header, main, .toolbar { padding-left: 16px; padding-right: 16px; }
+      table { font-size: .78rem; }
+      tbody td input[type=number] { width: 58px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🎯 Chấm điểm thuyết trình</h1>
+    <small id="sync-status">Đang kết nối Firebase…</small>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <button class="btn-success" onclick="saveCSV()">⬇ Xuất CSV</button>
+    <button class="btn-warning" onclick="openSessionModal()">＋ Buổi mới</button>
+  </div>
+</header>
+
+<div class="toolbar">
+  <input type="text" id="group-name-input" placeholder="Tên nhóm / đề tài…" />
+  <button class="btn-primary" onclick="addGroup()">＋ Thêm nhóm</button>
+  <button class="btn-secondary" onclick="recalcAll()">↻ Tính lại điểm</button>
+</div>
+
+<main>
+  <div class="sessions-bar" id="sessions-bar">
+    <span style="font-size:.85rem;color:#718096;font-weight:600;">Chọn buổi:</span>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 id="current-session-title">— Chưa có buổi nào —</h2>
+      <button class="btn-danger" onclick="deleteSession()" style="font-size:.78rem;padding:6px 12px;">🗑 Xóa buổi</button>
+    </div>
+    <div id="table-wrapper">
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#cbd5e0" stroke-width="1.5">
+          <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/>
+          <line x1="9" y1="21" x2="9" y2="9"/>
+        </svg>
+        <p>Tạo buổi mới và thêm nhóm để bắt đầu chấm điểm.</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Modal tạo buổi -->
+<div class="modal-overlay" id="session-modal">
+  <div class="modal">
+    <h3>📅 Tạo buổi mới</h3>
+    <label>Tên buổi (VD: Buổi 1 – Nhóm A)</label>
+    <input type="text" id="session-name-input" placeholder="Nhập tên buổi…" />
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeSessionModal()">Hủy</button>
+      <button class="btn-primary" onclick="createSession()">Tạo</button>
+    </div>
+  </div>
+</div>
+
+<div class="status-bar" id="status-bar">✓ Đã lưu</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc, onSnapshot
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  // ─── FIREBASE CONFIG ──────────────────────────────────────────────────────
+  // TODO: Thay thông tin Firebase project của bạn vào đây
+  const firebaseConfig = {
+    apiKey:            "YOUR_API_KEY",
+    authDomain:        "YOUR_PROJECT_ID.firebaseapp.com",
+    projectId:         "YOUR_PROJECT_ID",
+    storageBucket:     "YOUR_PROJECT_ID.appspot.com",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId:             "YOUR_APP_ID"
+  };
+  // ─────────────────────────────────────────────────────────────────────────
+
+  let db;
+  try {
+    const app = initializeApp(firebaseConfig);
+    db = getFirestore(app);
+    document.getElementById('sync-status').textContent = '🟢 Firebase kết nối';
+  } catch(e) {
+    document.getElementById('sync-status').textContent = '🔴 Chưa cấu hình Firebase';
+    console.warn('Firebase init failed:', e.message);
+  }
+
+  // ── State ─────────────────────────────────────────────────────────────────
+  let sessions = {};       // { sessionId: { name, groups: { groupId: { name, ai, thanh } } } }
+  let currentSession = null;
+
+  // ── Helpers ───────────────────────────────────────────────────────────────
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const total = (ai, thanh) => {
+    const a = parseFloat(ai) || 0, t = parseFloat(thanh) || 0;
+    return +(a + t).toFixed(2);
+  };
+
+  function showStatus(msg = '✓ Đã lưu') {
+    const el = document.getElementById('status-bar');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2000);
+  }
+
+  // ── Firebase persistence ──────────────────────────────────────────────────
+  async function fbSaveSession(sid) {
+    if (!db) return;
+    try {
+      await setDoc(doc(db, 'sessions', sid), { name: sessions[sid].name });
+      const groups = sessions[sid].groups;
+      for (const gid of Object.keys(groups)) {
+        await setDoc(doc(db, 'sessions', sid, 'groups', gid), groups[gid]);
+      }
+    } catch(e) { console.error('Firebase save error:', e); }
+  }
+
+  async function fbDeleteSession(sid) {
+    if (!db) return;
+    try {
+      const snap = await getDocs(collection(db, 'sessions', sid, 'groups'));
+      for (const d of snap.docs) await deleteDoc(d.ref);
+      await deleteDoc(doc(db, 'sessions', sid));
+    } catch(e) { console.error('Firebase delete error:', e); }
+  }
+
+  async function fbSaveGroup(sid, gid) {
+    if (!db) return;
+    try {
+      await setDoc(doc(db, 'sessions', sid, 'groups', gid), sessions[sid].groups[gid]);
+    } catch(e) { console.error('Firebase save group error:', e); }
+  }
+
+  async function fbDeleteGroup(sid, gid) {
+    if (!db) return;
+    try {
+      await deleteDoc(doc(db, 'sessions', sid, 'groups', gid));
+    } catch(e) { console.error('Firebase delete group error:', e); }
+  }
+
+  async function loadFromFirebase() {
+    if (!db) return;
+    try {
+      const sessSnap = await getDocs(collection(db, 'sessions'));
+      for (const sDoc of sessSnap.docs) {
+        const sid = sDoc.id;
+        sessions[sid] = { name: sDoc.data().name, groups: {} };
+        const grpSnap = await getDocs(collection(db, 'sessions', sid, 'groups'));
+        grpSnap.forEach(g => { sessions[sid].groups[g.id] = g.data(); });
+      }
+      renderSessionTabs();
+      if (Object.keys(sessions).length) {
+        switchSession(Object.keys(sessions)[0]);
+      }
+    } catch(e) { console.error('Firebase load error:', e); }
+  }
+
+  // ── Render ────────────────────────────────────────────────────────────────
+  function renderSessionTabs() {
+    const bar = document.getElementById('sessions-bar');
+    bar.innerHTML = '<span style="font-size:.85rem;color:#718096;font-weight:600;">Chọn buổi:</span>';
+    Object.entries(sessions).forEach(([sid, s]) => {
+      const btn = document.createElement('button');
+      btn.className = 'session-tab' + (sid === currentSession ? ' active' : '');
+      btn.textContent = s.name;
+      btn.onclick = () => switchSession(sid);
+      bar.appendChild(btn);
+    });
+  }
+
+  function computeRanks(groups) {
+    const arr = Object.entries(groups).map(([gid, g]) => ({
+      gid, tot: total(g.ai, g.thanh)
+    }));
+    arr.sort((a, b) => b.tot - a.tot);
+    const ranks = {};
+    arr.forEach((item, i) => { ranks[item.gid] = Math.min(i + 1, 5); });
+    return ranks;
+  }
+
+  function renderTable() {
+    const wrapper = document.getElementById('table-wrapper');
+    if (!currentSession || !sessions[currentSession]) {
+      wrapper.innerHTML = '<div class="empty-state"><p>Chưa có buổi nào.</p></div>';
+      return;
+    }
+    const sess = sessions[currentSession];
+    document.getElementById('current-session-title').textContent = '📋 ' + sess.name;
+    const groups = sess.groups;
+
+    if (!Object.keys(groups).length) {
+      wrapper.innerHTML = '<div class="empty-state"><p>Chưa có nhóm nào. Thêm nhóm để bắt đầu.</p></div>';
+      return;
+    }
+
+    const ranks = computeRanks(groups);
+
+    let rows = '';
+    Object.entries(groups).forEach(([gid, g]) => {
+      const tot = total(g.ai, g.thanh);
+      const r = ranks[gid];
+      rows += `
+        <tr>
+          <td>${g.name}</td>
+          <td>
+            <input type="number" min="0" max="100" step="0.5"
+              value="${g.ai ?? ''}"
+              oninput="updateScore('${gid}','ai',this.value)"
+              placeholder="0" />
+          </td>
+          <td>
+            <input type="number" min="0" max="100" step="0.5"
+              value="${g.thanh ?? ''}"
+              oninput="updateScore('${gid}','thanh',this.value)"
+              placeholder="0" />
+          </td>
+          <td class="total-score">${tot}</td>
+          <td><span class="rank-badge rank-${r}">${r}</span></td>
+          <td>
+            <button class="btn-danger" style="font-size:.75rem;padding:4px 10px;"
+              onclick="deleteGroup('${gid}')">Xóa</button>
+          </td>
+        </tr>`;
+    });
+
+    wrapper.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Nhóm / Đề tài</th>
+            <th>Điểm AI</th>
+            <th>Điểm Thầy Thành</th>
+            <th>Tổng điểm</th>
+            <th>Xếp hạng</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+  }
+
+  // ── Actions ───────────────────────────────────────────────────────────────
+  window.switchSession = function(sid) {
+    currentSession = sid;
+    renderSessionTabs();
+    renderTable();
+  };
+
+  window.openSessionModal = function() {
+    document.getElementById('session-modal').classList.add('open');
+    document.getElementById('session-name-input').focus();
+  };
+  window.closeSessionModal = function() {
+    document.getElementById('session-modal').classList.remove('open');
+    document.getElementById('session-name-input').value = '';
+  };
+
+  window.createSession = async function() {
+    const name = document.getElementById('session-name-input').value.trim();
+    if (!name) return;
+    const sid = uid();
+    sessions[sid] = { name, groups: {} };
+    closeSessionModal();
+    renderSessionTabs();
+    switchSession(sid);
+    await fbSaveSession(sid);
+    showStatus('✓ Đã tạo buổi mới');
+  };
+
+  window.deleteSession = async function() {
+    if (!currentSession) return;
+    if (!confirm(`Xóa buổi "${sessions[currentSession].name}"? Dữ liệu sẽ mất vĩnh viễn.`)) return;
+    const sid = currentSession;
+    delete sessions[sid];
+    currentSession = Object.keys(sessions)[0] || null;
+    renderSessionTabs();
+    renderTable();
+    await fbDeleteSession(sid);
+    showStatus('🗑 Đã xóa buổi');
+  };
+
+  window.addGroup = async function() {
+    if (!currentSession) { alert('Vui lòng tạo buổi trước!'); return; }
+    const name = document.getElementById('group-name-input').value.trim();
+    if (!name) return;
+    const gid = uid();
+    sessions[currentSession].groups[gid] = { name, ai: '', thanh: '' };
+    document.getElementById('group-name-input').value = '';
+    renderTable();
+    await fbSaveGroup(currentSession, gid);
+    showStatus('✓ Đã thêm nhóm');
+  };
+
+  window.deleteGroup = async function(gid) {
+    if (!currentSession) return;
+    delete sessions[currentSession].groups[gid];
+    renderTable();
+    await fbDeleteGroup(currentSession, gid);
+    showStatus('🗑 Đã xóa nhóm');
+  };
+
+  // debounce per-group saves
+  const saveTimers = {};
+  window.updateScore = function(gid, field, val) {
+    if (!currentSession) return;
+    sessions[currentSession].groups[gid][field] = val;
+    renderTable();
+    clearTimeout(saveTimers[gid]);
+    saveTimers[gid] = setTimeout(async () => {
+      await fbSaveGroup(currentSession, gid);
+      showStatus('✓ Đã lưu điểm');
+    }, 600);
+  };
+
+  window.recalcAll = function() { renderTable(); };
+
+  // ── CSV Export ────────────────────────────────────────────────────────────
+  window.saveCSV = function() {
+    const rows = [['Buổi', 'Nhóm / Đề tài', 'Điểm AI', 'Điểm Thầy Thành', 'Tổng điểm', 'Xếp hạng']];
+    Object.entries(sessions).forEach(([, sess]) => {
+      const ranks = computeRanks(sess.groups);
+      Object.entries(sess.groups).forEach(([gid, g]) => {
+        rows.push([
+          sess.name,
+          g.name,
+          g.ai ?? '',
+          g.thanh ?? '',
+          total(g.ai, g.thanh),
+          ranks[gid]
+        ]);
+      });
+    });
+    const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `cham_diem_${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    showStatus('⬇ Đã xuất CSV');
+  };
+
+  // ── Keyboard shortcut ─────────────────────────────────────────────────────
+  document.getElementById('group-name-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') window.addGroup();
+  });
+  document.getElementById('session-name-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') window.createSession();
+  });
+
+  // ── Init ──────────────────────────────────────────────────────────────────
+  loadFromFirebase();
+</script>
+</body>
+</html>

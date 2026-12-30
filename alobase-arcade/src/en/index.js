@@ -1,0 +1,7 @@
+window.EN = { w: {
+'Tiệm game Alobase': 'Alobase Arcade', 'Bốn game chạy ngay trên trình duyệt. Không cài đặt, không quảng cáo, không thu thập dữ liệu. Chỉ thu thập tiếng cười.': 'Four games that run right in your browser. No install, no ads, no data collected. Only giggles.',
+'Tám nhân vật truyền thuyết Việt Nam, năm sân đấu, một con chằn tinh cần được dạy lễ phép.': 'Eight heroes of Vietnamese legend, five stages, and one ogre in need of better manners.', 'Đối kháng · 1 hoặc 2 người': 'Fighting · 1 or 2 players',
+'Tuệ đua xe toán học': "Tuệ's Math Race", 'Lái vào làn có đáp án đúng. Sai ba lần thì xe vẫn đẹp, chỉ là hết lượt.': 'Steer into the lane with the right answer. Miss three and the car still looks great, but the race is over.', 'Toán cộng trừ · từ 7 tuổi': 'Adding and subtracting · ages 7+',
+'Tuệ bay vào vũ trụ': 'Tuệ Flies to Space', 'Bay qua 8 hành tinh, né thiên thạch, học thiên văn mà không cần xin visa.': 'Fly past 8 planets, dodge asteroids, learn some astronomy. No visa required.', 'Khám phá hệ Mặt Trời · từ 7 tuổi': 'Solar System · ages 7+',
+'Tít Mít học Tiếng Anh': "Tít Mít's Word Quest", '547 từ, 6 thế giới, một con lạc đà rất thân thiện.': '547 words, 6 worlds, one very friendly camel.', 'Từ vựng tiếng Anh · 5 đến 10 tuổi': 'English vocabulary · ages 5 to 10', 'Chơi': 'Play',
+'Ý tưởng và chỉ đạo: Nguyễn Minh Cường, Alobase, Hà Nội. Xây dựng cùng Claude.': 'Concept and direction: Nguyễn Minh Cường, Alobase, Hanoi. Built with Claude.', 'Mã nguồn trên GitHub': 'Source on GitHub' }, p: [] };
